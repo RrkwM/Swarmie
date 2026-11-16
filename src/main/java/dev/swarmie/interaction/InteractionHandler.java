@@ -12,4 +12,6 @@ public interface InteractionHandler {
     InteractionOutcome mineBlock(BlockPos pos);
 
     InteractionOutcome useItemOn(BlockPos pos, Direction face, Vec3 hit);
+
+    InteractionOutcome collectItems();
 }

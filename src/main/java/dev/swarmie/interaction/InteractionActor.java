@@ -89,6 +89,36 @@ public final class InteractionActor implements InteractionHandler, AutoCloseable
         }
     }
 
+    @Override
+    public InteractionOutcome collectItems() {
+        if (this.robot.isRemoved()) {
+            return InteractionOutcome.failure("robot is removed");
+        }
+        var box = this.robot.getBoundingBox().inflate(0.25D);
+        var items = this.robot.level().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                box,
+                item -> item.isAlive() && !item.getItem().isEmpty());
+        int limit = Math.min(items.size(), 32);
+        int collected = 0;
+        int remaining = 0;
+        for (int i = 0; i < limit; i++) {
+            var itemEntity = items.get(i);
+            int before = itemEntity.getItem().getCount();
+            net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(
+                    this.robot.inventory(), itemEntity);
+            int after = itemEntity.isRemoved() ? 0 : itemEntity.getItem().getCount();
+            collected += Math.max(0, before - after);
+            remaining += after;
+        }
+        if (limit > 0 && collected == 0) {
+            return InteractionOutcome.failure(
+                    "INVENTORY_FULL: collected=0 touching=" + limit + " remaining=" + remaining);
+        }
+        return InteractionOutcome.success(
+                "collected=" + collected + " touching=" + limit + " remaining=" + remaining);
+    }
+
     private InteractionOutcome validate(BlockPos pos, boolean requireBreakable) {
         if (this.robot.isRemoved()) {
             return InteractionOutcome.failure("robot is removed");

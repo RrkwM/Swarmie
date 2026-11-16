@@ -52,6 +52,8 @@ public final class TransportCodec {
                     parseBlockPos(command, "position"),
                     DirectionDto.valueOf(requireString(command, "face")),
                     parseVec(command, "hit"));
+            case "SELECT_SLOT" -> new CommandSpec.SelectSlot(requireInt(command, "slot"));
+            case "COLLECT_ITEMS" -> new CommandSpec.CollectItems();
             default -> throw new IllegalArgumentException("unsupported command type: " + type);
         };
         return new CommandSubmission(robot, correlation, spec);

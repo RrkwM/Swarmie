@@ -381,6 +381,11 @@ class SwarmieClient:
     def poll_events(self, max_events: int = 64, timeout: Optional[float] = None):
         return self._poll_batch(timeout=timeout, max_events=max_events)
 
+    def pump(self, max_events: int = 64, timeout: Optional[float] = None) -> int:
+        """Poll pending events and route them to active CommandHandles."""
+        batch = self._poll_batch(timeout=timeout, max_events=max_events)
+        return len(batch.events)
+
     # ------------------------------------------------------------------
     # Internals used by CommandHandle
     # ------------------------------------------------------------------

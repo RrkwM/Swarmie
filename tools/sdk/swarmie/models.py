@@ -76,6 +76,8 @@ class CommandType(str, Enum):
     STOP = "STOP"
     MINE_BLOCK = "MINE_BLOCK"
     USE_ITEM_ON_BLOCK = "USE_ITEM_ON_BLOCK"
+    SELECT_SLOT = "SELECT_SLOT"
+    COLLECT_ITEMS = "COLLECT_ITEMS"
     UNKNOWN = "UNKNOWN"
 
 

@@ -24,7 +24,9 @@ public abstract class SwarmieCommand {
         TIMED_FLIGHT,
         STOP,
         MINE_BLOCK,
-        USE_ITEM_ON_BLOCK
+        USE_ITEM_ON_BLOCK,
+        SELECT_SLOT,
+        COLLECT_ITEMS
     }
 
     private final long id;

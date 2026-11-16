@@ -138,6 +138,41 @@ public final class SwarmieRuntime {
                 this.nextCommandId++, this.tickCounter, this.interactionHandler, pos, face, hit), correlationId);
     }
 
+    public SubmissionResult submitSelectSlot(dev.swarmie.inventory.SwarmieInventory inventory, int slot) {
+        return submitSelectSlot(inventory, slot, null);
+    }
+
+    public SubmissionResult submitSelectSlot(dev.swarmie.inventory.SwarmieInventory inventory, int slot,
+                                             String correlationId) {
+        if (this.terminated || this.target.isRemoved()) {
+            return SubmissionResult.rejected("runtime terminated or owner removed");
+        }
+        if (inventory == null) {
+            return SubmissionResult.rejected("inventory is not available");
+        }
+        if (slot < 0 || slot >= dev.swarmie.inventory.SwarmieInventory.SIZE) {
+            return SubmissionResult.rejected("slot must be in 0.."
+                    + (dev.swarmie.inventory.SwarmieInventory.SIZE - 1));
+        }
+        return enqueue(new SelectSlotCommand(this.nextCommandId++, this.tickCounter, inventory, slot),
+                correlationId);
+    }
+
+    public SubmissionResult submitCollectItems() {
+        return submitCollectItems(null);
+    }
+
+    public SubmissionResult submitCollectItems(String correlationId) {
+        if (this.terminated || this.target.isRemoved()) {
+            return SubmissionResult.rejected("runtime terminated or owner removed");
+        }
+        if (this.interactionHandler == null) {
+            return SubmissionResult.rejected("interaction is not available");
+        }
+        return enqueue(new CollectItemsCommand(this.nextCommandId++, this.tickCounter, this.interactionHandler),
+                correlationId);
+    }
+
     public Optional<SwarmieCommand> getCommand(long id) {
         if (this.active != null && this.active.getId() == id) {
             return Optional.of(this.active);

@@ -101,3 +101,26 @@ class UseItemOnBlock:
             "face": self.face,
             "hit": self.hit.to_wire(),
         }
+
+
+@dataclass(frozen=True)
+class SelectSlot:
+    slot: int
+
+    def __post_init__(self) -> None:
+        if not 0 <= _integer(self.slot, "slot") < 9:
+            raise ValueError("slot must be in 0..8")
+
+    def to_wire(self) -> Dict[str, Any]:
+        return {
+            "type": "SELECT_SLOT",
+            "slot": self.slot,
+        }
+
+
+@dataclass(frozen=True)
+class CollectItems:
+    def to_wire(self) -> Dict[str, Any]:
+        return {"type": "COLLECT_ITEMS"}
+
+

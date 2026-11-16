@@ -731,6 +731,12 @@ public final class AdapterSession {
                         Direction.valueOf(use.face().name()),
                         new Vec3(use.hit().x(), use.hit().y(), use.hit().z()),
                         submission.correlationId());
+                case CommandSpec.SelectSlot select -> robot.runtime().submitSelectSlot(
+                        robot.inventory(),
+                        select.slot(),
+                        submission.correlationId());
+                case CommandSpec.CollectItems collect -> robot.runtime().submitCollectItems(
+                        submission.correlationId());
             };
         }
         catch (RuntimeException exception) {

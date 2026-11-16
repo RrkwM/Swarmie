@@ -5,7 +5,9 @@ public sealed interface CommandSpec
         permits CommandSpec.TimedFlight,
                 CommandSpec.Stop,
                 CommandSpec.MineBlock,
-                CommandSpec.UseItemOnBlock {
+                CommandSpec.UseItemOnBlock,
+                CommandSpec.SelectSlot,
+                CommandSpec.CollectItems {
 
     CommandType type();
 
@@ -56,6 +58,27 @@ public sealed interface CommandSpec
         @Override
         public CommandType type() {
             return CommandType.USE_ITEM_ON_BLOCK;
+        }
+    }
+
+    record SelectSlot(int slot) implements CommandSpec {
+        public SelectSlot {
+            if (slot < 0 || slot >= ContractLimits.INVENTORY_SLOTS) {
+                throw new IllegalArgumentException("slot must be in 0.."
+                        + (ContractLimits.INVENTORY_SLOTS - 1));
+            }
+        }
+
+        @Override
+        public CommandType type() {
+            return CommandType.SELECT_SLOT;
+        }
+    }
+
+    record CollectItems() implements CommandSpec {
+        @Override
+        public CommandType type() {
+            return CommandType.COLLECT_ITEMS;
         }
     }
 }

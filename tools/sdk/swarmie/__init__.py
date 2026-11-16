@@ -11,7 +11,7 @@ has no authentication; it is a development interface, not a remote service.
 from __future__ import annotations
 
 from .client import CommandHandle, Robot, SwarmieClient
-from .commands import MineBlock, Stop, TimedFlight, UseItemOnBlock
+from .commands import CollectItems, MineBlock, SelectSlot, Stop, TimedFlight, UseItemOnBlock
 from .errors import (
     CancelRejected,
     CancelUnknown,
