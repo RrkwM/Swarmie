@@ -110,6 +110,12 @@ World: disposable `New World`, real integrated server.
 
 ## 3. Python SDK (mock server)
 
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell):
+
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
 ```
@@ -146,7 +152,9 @@ python -m unittest discover -s tools/sdk/tests -v
 
 Achieved:
 
-- independent contract, four commands, packaged JAR, client class load;
+- independent contract, baseline four commands (plus `SELECT_SLOT` and
+  `COLLECT_ITEMS` on `0.1.3-SNAPSHOT`, pending JDK 25 JUnit/client verification),
+  packaged JAR, client class load;
 - registry across unload, dimension changes not treated as deletion, event ring
   gap detection;
 - bounded inbox, idempotency/conflict/backpressure/batch unit semantics;
@@ -158,7 +166,7 @@ Achieved:
   crafted from a 3×3 grid through the recipe book; right-click spawned a new
   robot with an empty inventory;
 - Python SDK (standard library) with explicit-UUID robots, command handles,
-  cancel, epoch/gap-aware reconnect and 44 mock-server tests;
+  cancel, epoch/gap-aware reconnect and 66 mock-server tests;
 - real client: SDK discovery, explicit-UUID flight to terminal event, stop,
   cancel and reconnect against the localhost transport.
 

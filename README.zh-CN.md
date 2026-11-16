@@ -20,12 +20,12 @@ Swarmie 增加了一个真实的 Minecraft `Entity`，包含：
 - 服务端权威的三轴悬浮、原生碰撞与持久化；
 - 9 槽机器人库存；
 - 通过临时 FakePlayer 进行原生方块/物品交互；
-- 每机器人 Runtime FIFO：定时飞行、停止、挖掘、对方块使用物品；
+- 每机器人 Runtime FIFO：定时飞行、停止、挖掘、对方块使用物品（`main` 分支另含 `SELECT_SLOT` 与 `COLLECT_ITEMS`）；
 - 独立的世界查询与本地传感器；
 - 纯 Java `:contract` 模块：公共 Adapter 提交、取消、结果、生命周期事件、
   幂等与批量契约；
 - 有界注册表/事件存储，以及默认关闭的 localhost JSONL 开发传输；
-- 仅用标准库的 Python SDK：机器人发现、精确 UUID 选择、self-state、库存、显式方块观察、提交/等待/取消，以及感知 epoch/遗漏的恢复。
+- 仅用标准库的 Python SDK：机器人发现、精确 UUID 选择、self-state、库存、显式方块观察、提交/等待/取消、`pump()` 以及感知 epoch/遗漏的恢复。
 
 它不是 AI、寻路、任务编排、GUI 容器或远程网络项目。
 
@@ -60,7 +60,7 @@ Adapter 契约为 `0.1`，仍处于 pre-stable。
 /summon swarmie:swarmie ~ ~ ~
 ```
 
-`0.1.2` Release 新增可合成的
+`0.1.2` Release 包含自 `0.1.1` 起提供的可合成
 `swarmie:swarmie_spawn_egg`（4 铁锭、4 红石、1 铜锭），显示在“刷怪蛋”创造模式
 标签页。使用刷怪蛋会创建**新**机器人（新 UUID、空库存），不会捕获、存储或恢复
 已有机器人。`/summon` 仍然可用。
@@ -104,6 +104,12 @@ build/libs/swarmie-0.1.3-SNAPSHOT.jar
 
 Python SDK 测试（仅标准库，无需启动 Minecraft）：
 
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell)：
+
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
 ```
@@ -144,7 +150,7 @@ Adapter 层
 | 当前 Python/JSONL API 速查 | [`docs/api-current.md`](docs/api-current.md) |
 | 注册表、生命周期、serverEpoch、事件环 | [`docs/adapter-registry.zh-CN.md`](docs/adapter-registry.zh-CN.md) |
 | 入站/出站、幂等、批量、取消 | [`docs/adapter-io.zh-CN.md`](docs/adapter-io.zh-CN.md) |
-| 四命令状态、副作用与限制 | [`docs/adapter-command-specs.zh-CN.md`](docs/adapter-command-specs.zh-CN.md) |
+| Adapter 命令状态、副作用与限制 | [`docs/adapter-command-specs.zh-CN.md`](docs/adapter-command-specs.zh-CN.md) |
 | localhost JSONL/Python 开发传输 | [`docs/local-transport.zh-CN.md`](docs/local-transport.zh-CN.md) |
 | Python SDK（发现、命令、事件） | [`docs/python-sdk.zh-CN.md`](docs/python-sdk.zh-CN.md) |
 | 最小农业准备流程 | [`docs/farming-workflow.md`](docs/farming-workflow.md) |
@@ -155,7 +161,7 @@ Adapter 层
 | 变更日志 | [`CHANGELOG.zh-CN.md`](CHANGELOG.zh-CN.md) |
 | 测试证据矩阵 | [`docs/test-matrix.zh-CN.md`](docs/test-matrix.zh-CN.md) |
 | 贡献规则 | [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) |
-| 维护者交接 | [`HANDOFF.md`](HANDOFF.md) |
+| 维护者交接（`0.1.0` 历史快照） | [`HANDOFF.md`](HANDOFF.md) |
 | Wiki 源文件/镜像 | [`docs/wiki/Home-zh-CN.md`](docs/wiki/Home-zh-CN.md) / [GitHub Wiki](https://github.com/RrkwM/Swarmie/wiki) |
 
 ## 版本与发布
@@ -170,7 +176,7 @@ Release 资产包含 JAR 与 `.sha256`。
 
 - 刷怪蛋只会创建新机器人；没有把已有机器人拾取、存储或召回为物品的方式；
 - FakePlayer 路径不支持 GUI 容器（箱子/熔炉/漏斗等）；API 成功不等于容器内容已改变；
-- 挖掘掉落留在世界，不会自动收集；
+- 挖掘掉落留在世界，不会被动自动收集（`main` 分支已提供显式接触拾取命令 `COLLECT_ITEMS`）；
 - 命令在卸载时中断，重载后不会恢复；
 - 专用服务器、第二客户端、LOS 和部分碰撞/规模边界未验证；
 - localhost JSONL 默认关闭、仅 loopback，无认证/TLS/远程安全模型；Python SDK

@@ -31,6 +31,12 @@ Swarmie initialized; registered entity type swarmie:swarmie
 
 ### 校验下载
 
+```bash
+sha256sum swarmie-0.1.2.jar
+```
+
+Windows (PowerShell)：
+
 ```powershell
 Get-FileHash .\swarmie-0.1.2.jar -Algorithm SHA256
 ```
@@ -235,6 +241,8 @@ down up north south east west
 ## 8. 下一步阅读
 
 - [Developer Guide](developer-guide.zh-CN.md)
+- [Python SDK](python-sdk.zh-CN.md)
+- [Current Python/JSONL API](api-current.md)
 - [Adapter command specs](adapter-command-specs.zh-CN.md)
 - [Test matrix](test-matrix.zh-CN.md)
 - [Troubleshooting/FAQ](wiki/FAQ-zh-CN.md)

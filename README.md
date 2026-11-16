@@ -20,15 +20,16 @@ Swarmie adds a real Minecraft `Entity` with:
 - server-authoritative three-axis hovering, native collision and persistence;
 - a 9-slot robot inventory;
 - native block/item interaction through a temporary FakePlayer;
-- per-robot Runtime FIFO: timed flight, stop, mining, item-on-block;
+- per-robot Runtime FIFO: timed flight, stop, mining, item-on-block (plus
+  `SELECT_SLOT` and `COLLECT_ITEMS` on `main`);
 - independent world query and local sensing;
 - a pure Java `:contract` module with public Adapter submission, cancellation,
   results, lifecycle events, idempotency and batches;
 - a bounded registry/event store and a default-off localhost JSONL development
   transport;
 - a standard-library Python SDK for discovery, explicit-UUID selection,
-  self-state, inventory, explicit block observation, submit/wait/cancel and
-  epoch/gap-aware recovery.
+  self-state, inventory, explicit block observation, submit/wait/cancel,
+  `pump()` and epoch/gap-aware recovery.
 
 It is **not** an AI, pathfinding, task-orchestration, GUI-container or
 remote-network project.
@@ -66,11 +67,11 @@ robot spawn egg; an OP can also create a robot with:
 /summon swarmie:swarmie ~ ~ ~
 ```
 
-The `0.1.2` release adds a craftable
-`swarmie:swarmie_spawn_egg` (four iron ingots, four redstone, one copper ingot)
-in the Spawn Eggs creative tab. Using the egg creates a new robot with a fresh
-UUID and empty inventory; it does not capture, store or restore an existing
-robot. `/summon` remains supported.
+The `0.1.2` release includes the craftable
+`swarmie:swarmie_spawn_egg` (four iron ingots, four redstone, one copper ingot,
+added in `0.1.1`) in the Spawn Eggs creative tab. Using the egg creates a new
+robot with a fresh UUID and empty inventory; it does not capture, store or
+restore an existing robot. `/summon` remains supported.
 
 Then:
 
@@ -111,6 +112,12 @@ build/libs/swarmie-0.1.3-SNAPSHOT.jar
 ```
 
 Python SDK tests (standard library only; no Minecraft required):
+
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell):
 
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
@@ -153,7 +160,7 @@ Hard rules:
 | Current Python/JSONL API quick reference | [`docs/api-current.md`](docs/api-current.md) |
 | Registry, lifecycle, serverEpoch, event ring | [`docs/adapter-registry.md`](docs/adapter-registry.md) |
 | Inbound/outbound, idempotency, batch, cancel | [`docs/adapter-io.md`](docs/adapter-io.md) |
-| Four commands: state, side effects, limits | [`docs/adapter-command-specs.md`](docs/adapter-command-specs.md) |
+| Adapter commands: state, side effects, limits | [`docs/adapter-command-specs.md`](docs/adapter-command-specs.md) |
 | Local JSONL/Python development transport | [`docs/local-transport.md`](docs/local-transport.md) |
 | Python SDK (discovery, commands, events) | [`docs/python-sdk.md`](docs/python-sdk.md) |
 | Minimal farming preparation workflow | [`docs/farming-workflow.md`](docs/farming-workflow.md) |
@@ -164,7 +171,7 @@ Hard rules:
 | Changelog | [`CHANGELOG.md`](CHANGELOG.md) |
 | Test evidence matrix | [`docs/test-matrix.md`](docs/test-matrix.md) |
 | Contribution rules | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
-| Maintainer handoff | [`HANDOFF.md`](HANDOFF.md) |
+| Maintainer handoff (`0.1.0` historical snapshot) | [`HANDOFF.md`](HANDOFF.md) |
 | Wiki source/mirror | [`docs/wiki/Home.md`](docs/wiki/Home.md) / [GitHub Wiki](https://github.com/RrkwM/Swarmie/wiki) |
 
 ## Versioning and releases
@@ -182,7 +189,8 @@ Release assets include the JAR and its `.sha256`.
   picks up, stores or recalls an existing robot.
 - GUI containers (chest/furnace/hopper/...) are not supported by the FakePlayer
   path; an API success is not confirmed container side effects.
-- Mining drops stay in the world; they are not auto-collected.
+- Mining drops stay in the world; they are not passively auto-collected (on
+  `main`, explicit contact pickup is available via `COLLECT_ITEMS`).
 - Commands are interrupted on unload and do not resume after reload.
 - Dedicated-server, second-client, LOS and several collision/scale boundaries
   remain unverified.

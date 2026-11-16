@@ -161,7 +161,7 @@ ALREADY_TERMINAL + state=CANCELLED
 - `AdapterEventBusTest`：重复订阅、异常隔离；
 - `AdapterEventStoreTest`：序号、溢出、missed；
 - `SwarmieRuntimeEventTest`：accepted/started/terminal、卸载中断；
-- 真实客户端：见 `docs/adapter-registry.md` 的加载/卸载/维度测试，以及最终回归矩阵。
+- 真实客户端：见 [`adapter-registry.zh-CN.md`](adapter-registry.zh-CN.md) 的加载/卸载/维度测试，以及[`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)。
 
 ### 真实客户端 Prompt 3 验证
 
@@ -213,7 +213,7 @@ ALREADY_TERMINAL + state=CANCELLED
 reconnect events: epoch=..., latest=..., missed=false
 ```
 
-详见 [`local-transport.md`](local-transport.zh-CN.md) 与
+详见 [`local-transport.zh-CN.md`](local-transport.zh-CN.md) 与
 [`tools/client/swarmie_client.py`](../tools/client/swarmie_client.py)。
 
 ## 12. 未实现

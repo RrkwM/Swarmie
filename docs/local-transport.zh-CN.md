@@ -41,6 +41,11 @@
 {"op":"events","after":0,"max":64,"id":"2"}
 {"op":"submit","robot":"<uuid>","correlation":"c1","command":{"type":"STOP"},"id":"3"}
 {"op":"cancel","robot":"<uuid>","correlation":"c1","id":"4"}
+{"op":"state","robot":"<uuid>","id":"5"}
+{"op":"inventory","robot":"<uuid>","id":"6"}
+{"op":"observe_block","robot":"<uuid>","position":{"x":10,"y":64,"z":-3},"id":"7"}
+{"op":"setpoint","robot":"<uuid>","channel":"velocity","value":{"x":0.1,"y":0,"z":0},"id":"8"}
+{"op":"setpoint","robot":"<uuid>","channel":"velocity","clear":true,"id":"9"}
 ```
 
 命令：
@@ -50,38 +55,45 @@
 {"type":"STOP"}
 {"type":"MINE_BLOCK","position":{"x":500,"y":99,"z":500}}
 {"type":"USE_ITEM_ON_BLOCK","position":{"x":500,"y":99,"z":500},"face":"UP","hit":{"x":500.5,"y":100,"z":500.5}}
+{"type":"SELECT_SLOT","slot":0}
+{"type":"COLLECT_ITEMS"}
 ```
 
-响应类型：`hello`、`robots`、`events`、`ack`、`cancel_ack`、`error`、
-`pong`。
+响应类型：`hello`、`robots`、`state`、`inventory`、`block_observation`、
+`events`、`ack`、`cancel_ack`、`setpoint_ack`、`error`、`pong`。
+`state` 是服务端权威快照，`serverTick` 为新鲜度标记；`inventory` 是稳定 9 槽快照；
+`observe_block` 为单坐标显式读取，未加载/越界返回对应 `status`，不得视为空气；
+setpoint 同步确认且不进入动作 FIFO。
 
-`hello`：
-
-```json
-{"type":"hello","protocol":"swarmie-jsonl/1","epoch":123}
-```
-
-事件既可由 `events` 请求拉取，也会在 END tick 主动推送：
-
-```json
-{"type":"events","batch":{...}}
-```
+`state`、`inventory` 与 `observe_block` 要求机器人处于 `LOADED`。未知、未加载、已移除分别返回
+`ROBOT_NOT_FOUND`、`ROBOT_NOT_LOADED`、`ROBOT_REMOVED`；快照不可用返回 `ROBOT_UNAVAILABLE`。
+速度 setpoint 与 `TIMED_FLIGHT`/`STOP` 不能同时占用运动通道（返回 `MOTION_CHANNEL_BUSY`）。
 
 ## 4. Python
 
 第一种官方客户端库是 `tools/sdk/swarmie` 下的 Python SDK，见
-[`python-sdk.md`](python-sdk.zh-CN.md)。它封装发现、精确 UUID 选择、
-提交/等待/取消以及 epoch/遗漏处理，仍然只依赖标准库且为同步 API。
+[`python-sdk.zh-CN.md`](python-sdk.zh-CN.md)。它封装发现、精确 UUID 选择、
+实时自身状态、库存、单方块观察、持久速度 setpoint、提交/等待/取消、`pump()` 以及
+epoch/遗漏处理，仍然只依赖标准库且为同步 API。
+
+```bash
+python3 tools/sdk/examples/01_list_robots.py
+python3 tools/sdk/examples/02_fly_and_stop.py --robot <uuid>
+python3 tools/sdk/examples/05_curve_flight.py --robot <uuid>
+```
+
+Windows (PowerShell)：
 
 ```powershell
 python tools/sdk/examples/01_list_robots.py
 python tools/sdk/examples/02_fly_and_stop.py --robot <uuid>
+python tools/sdk/examples/05_curve_flight.py --robot <uuid>
 ```
 
 端到端传输 smoke test 仍在：
 
-```powershell
-python tools/client/swarmie_client.py --robot <uuid>
+```bash
+python3 tools/client/swarmie_client.py --robot <uuid>
 ```
 
 它依次查询机器人、挖掘、飞行并等待、停止、重复 stop correlation、启动长飞行
@@ -107,5 +119,3 @@ python tools/client/swarmie_client.py --robot <uuid>
 - 无磁盘持久化；
 - 事件推送队列满会断开慢消费者，不会阻塞服务器；
 - 不是正式网络协议；仅开发调试。
-
-

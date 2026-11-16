@@ -46,6 +46,8 @@ TIMED_FLIGHT
 STOP
 MINE_BLOCK
 USE_ITEM_ON_BLOCK
+SELECT_SLOT
+COLLECT_ITEMS
 ```
 
 `CommandSpec` is a sealed interface:
@@ -56,13 +58,16 @@ USE_ITEM_ON_BLOCK
 | `STOP` | none |
 | `MINE_BLOCK` | `BlockPosDto position` |
 | `USE_ITEM_ON_BLOCK` | `BlockPosDto position`, `DirectionDto face`, `Vec3Dto hit` |
+| `SELECT_SLOT` | `int slot` (`0..8`) |
+| `COLLECT_ITEMS` | none |
 
 Constraints:
 
 - `durationTicks`: `1..6000`;
 - vectors must be finite;
 - block coordinates use integer `BlockPosDto`;
-- `face` is one of six directions.
+- `face` is one of six directions;
+- `slot`: `0..ContractLimits.INVENTORY_SLOTS - 1` (`0..8`).
 
 Debug commands `velocity`, `inventory`, `query` and `sensor` are **not** public
 contract commands and do not produce Adapter command events.
@@ -171,7 +176,7 @@ ErrorCode error?
 String message
 ```
 
-The four current commands have no query/sensor payload.
+The current commands have no query/sensor payload.
 
 ## 7. Events
 
@@ -230,7 +235,9 @@ UNKNOWN_CORRELATION
 ALREADY_TERMINAL
 BACKPRESSURE
 UNSUPPORTED_COMMAND
+MOTION_CHANNEL_BUSY
 EXECUTION_FAILED
+INVENTORY_FULL
 CANCELLED
 INTERRUPTED
 CONTRACT_VERSION_UNSUPPORTED
@@ -258,8 +265,14 @@ implementation(project(":contract"))
 
 The root `jar` task merges contract classes. Verify:
 
-```text
-jar tf build/libs/swarmie-0.1.2.jar | findstr dev/swarmie/contract
+```bash
+jar tf build/libs/swarmie-0.1.3-SNAPSHOT.jar | grep dev/swarmie/contract
+```
+
+Windows (PowerShell):
+
+```powershell
+jar tf build/libs/swarmie-0.1.3-SNAPSHOT.jar | findstr dev/swarmie/contract
 ```
 
 `SwarmieMod` reads `ContractVersion.CURRENT` at startup, proving runtime class

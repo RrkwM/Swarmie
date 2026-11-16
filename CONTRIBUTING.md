@@ -29,7 +29,7 @@ Windows:
 .\gradlew.bat runClient
 ```
 
-The output JAR is `build/libs/swarmie-0.1.0-SNAPSHOT.jar`.
+The output JAR is `build/libs/swarmie-0.1.3-SNAPSHOT.jar`.
 
 ## Project boundaries
 
@@ -45,9 +45,12 @@ The output JAR is `build/libs/swarmie-0.1.0-SNAPSHOT.jar`.
 
 ```bash
 ./gradlew test
+python3 -m unittest discover -s tools/sdk/tests -v
 ```
 
-Expected: 46 JUnit tests on the current checkpoint. The test matrix is in
+Current baseline on `main`: 75 main-mod JUnit tests, 12 contract tests, and
+66 Python SDK mock-server tests (plus new tests for `SELECT_SLOT` /
+`COLLECT_ITEMS` pending JDK 25 verification). The test matrix is in
 `docs/test-matrix.md`; it distinguishes automated, real-client, static, and
 unverified evidence. Do not report a JUnit pass as a real-client pass.
 

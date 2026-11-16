@@ -27,7 +27,7 @@ Windows：
 .\gradlew.bat runClient
 ```
 
-产物：`build/libs/swarmie-0.1.1-SNAPSHOT.jar`。
+产物：`build/libs/swarmie-0.1.3-SNAPSHOT.jar`。
 
 ## 项目边界
 
@@ -40,10 +40,12 @@ Windows：
 
 ```bash
 ./gradlew test
+python3 -m unittest discover -s tools/sdk/tests -v
 ```
 
-当前基线：46 项 JUnit。测试矩阵在 `docs/test-matrix.md`，区分自动、真实客户端、
-静态和未验证证据。不要把 JUnit 通过说成真实客户端通过。
+当前 `main` 基线：主 Mod 75 项 JUnit、契约 12 项 JUnit、Python SDK 66 项
+mock-server 测试（`SELECT_SLOT` / `COLLECT_ITEMS` 的 Java 测试待 JDK 25 环境复测）。测试矩阵在
+`docs/test-matrix.zh-CN.md`，区分自动、真实客户端、静态和未验证证据。不要把 JUnit 通过说成真实客户端通过。
 
 ## 代码与审查
 

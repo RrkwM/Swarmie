@@ -99,7 +99,28 @@ COMMAND_COMPLETED/FAILED/CANCELLED/INTERRUPTED
 FakePlayer 路径实际打开。服务端 `MenuProvider.createMenu + AbstractContainerMenu.clicked`
 路径已调查，但未实现、未 live 验证。不得把 `useItemOn` 返回值宣称为容器操作完成。
 
-## 6. 取消
+## 6. SelectSlot（`0.1.3-SNAPSHOT`）
+
+- 参数：`int slot`（`0..8`）；
+- 前置条件：机器人已加载、Runtime 未终止；
+- 执行：在 Runtime start 时同步调用 `SwarmieInventory.setSelectedSlot(slot)`；
+- 成功：下一 tick `SUCCEEDED`；
+- 失败：越界在契约/codec 拒绝（`INVALID_ARGUMENT`）；
+- 副作用：只修改当前选中槽位，不移动或交换物品；
+- 取消/中断：排队期间取消不执行；卸载 → `INTERRUPTED`。
+
+## 7. CollectItems（`0.1.3-SNAPSHOT`）
+
+- 参数：无；
+- 前置条件：机器人已加载、交互处理器可用；
+- 执行：同步拾取接触机器人包围盒（`getBoundingBox().inflate(0.25)`）的 `ItemEntity`
+  （单次最多 32 个实体），通过原生 `HopperBlockEntity.addItem` 插入库存；
+- 成功：`SUCCEEDED`，消息包含 `collected=<items> touching=<entities> remaining=<items>`
+  （无接触掉落物时 `collected=0 touching=0`）；
+- 失败：存在接触掉落物且均无法装入时 `FAILED`（`INVENTORY_FULL`，掉落物保持原状）；
+- 副作用：按原生容器插入（含部分堆叠）；不做大范围磁力吸附或凭空生成物品；需重新读取 `inventory()` 确认。
+
+## 8. 取消
 
 - 公共 API：`SwarmieAdapter.cancel(robotId, correlationId)` → `CancelAck`；
 - 未知 correlation：`UNKNOWN` + `UNKNOWN_CORRELATION`；
@@ -107,7 +128,7 @@ FakePlayer 路径实际打开。服务端 `MenuProvider.createMenu + AbstractCon
 - queued 取消：`ACCEPTED`，在服务器 tick 移除并入站/ Runtime 队列，产生
   `COMMAND_CANCELLED`；
 - active TimedFlight 取消：调用 `stopFlight()`，已经发生的位移不可回滚；
-- active Mine/Use 是同步执行，取消只能发生在 start 前；执行开始后不能中断；
+- active Mine/Use/Select/Collect 是同步执行，取消只能发生在 start 前；执行开始后不能中断；
 - 取消是异步的：`CancelAck.ACCEPTED` 只表示请求已排队，终态以事件为准；
 - cancel 队列上限 64，满时 `BACKPRESSURE`；
 - 取消终态事件为 `COMMAND_CANCELLED`，已接受命令不会静默消失。
@@ -121,7 +142,7 @@ unknown            -> UNKNOWN + UNKNOWN_CORRELATION
 terminal           -> ALREADY_TERMINAL + state=CANCELLED
 ```
 
-## 7. 异常、超时、重试
+## 9. 异常、超时、重试
 
 - Runtime 捕获命令异常：`FAILED`；listener 异常被隔离；
 - 未分类异常 → `INTERNAL_ERROR`，编程异常日志；
@@ -131,7 +152,7 @@ terminal           -> ALREADY_TERMINAL + state=CANCELLED
 - 机器人 Runtime 队列满 → 入站命令终态 `FAILED` + `QUEUE_FULL`；
 - 全局入站队列满 → `INBOX_FULL`，请求不进入 Runtime。
 
-## 8. 测试证据
+## 10. 测试证据
 
 自动化：
 
@@ -150,6 +171,6 @@ terminal           -> ALREADY_TERMINAL + state=CANCELLED
 - 加载/卸载/重载/维度/ KILLED 移除；
 - FakePlayer 容器限制仍为已知限制。
 
-没有把未执行的客户端行为标记为通过；完整矩阵见 `docs/test-matrix.md`。
+没有把未执行的客户端行为标记为通过；完整矩阵见 [`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)。
 
 

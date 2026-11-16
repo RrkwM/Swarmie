@@ -101,18 +101,43 @@ Container GUI support is a known limitation. The server-side
 `MenuProvider.createMenu + AbstractContainerMenu.clicked` path is investigated
 but not implemented or live-tested.
 
-## 6. Cancel
+## 6. SelectSlot (`0.1.3-SNAPSHOT`)
+
+- parameter: `int slot` in `0..8`;
+- preconditions: loaded robot, Runtime not terminated;
+- execution: synchronous `SwarmieInventory.setSelectedSlot(slot)` on Runtime
+  start;
+- success: next tick `SUCCEEDED`;
+- failure: out-of-range rejected at contract/codec (`INVALID_ARGUMENT`);
+- side effects: updates selected inventory slot only; never moves items;
+- cancel/interrupt: queued cancel removes before start; unload → `INTERRUPTED`.
+
+## 7. CollectItems (`0.1.3-SNAPSHOT`)
+
+- parameters: none;
+- preconditions: loaded robot, interaction handler available;
+- execution: synchronous contact pickup of `ItemEntity` instances touching
+  `robot.getBoundingBox().inflate(0.25)` (bounded to 32 entities per call) via
+  `HopperBlockEntity.addItem`;
+- success: `SUCCEEDED` with `collected=<items> touching=<entities> remaining=<items>`
+  (`collected=0 touching=0` when nothing is touching);
+- failure: touching items present and zero inserted → `FAILED` (`INVENTORY_FULL`,
+  drops untouched);
+- side effects: native partial/full insertion into robot inventory; no area
+  magnet or item conjuring; re-read `inventory()` to confirm.
+
+## 8. Cancel
 
 - public `SwarmieAdapter.cancel(robotId, correlationId)` returns `CancelAck`;
 - unknown: `UNKNOWN` + `UNKNOWN_CORRELATION`;
 - terminal: `ALREADY_TERMINAL` + known state;
 - queued: `ACCEPTED`; removed from inbox/Runtime and `COMMAND_CANCELLED`;
 - active TimedFlight: stop; movement cannot roll back;
-- active Mine/Use: cancellation only before start;
+- active Mine/Use/Select/Collect: cancellation only before start;
 - cancellation is asynchronous; terminal event is authoritative;
 - cancel queue limit 64; full → `BACKPRESSURE`.
 
-## 7. Exceptions, timeouts, retries
+## 9. Exceptions, timeouts, retries
 
 - Runtime catches command exceptions → `FAILED`;
 - listener exceptions are isolated;
@@ -123,7 +148,7 @@ but not implemented or live-tested.
 - full Runtime queue → terminal `FAILED/QUEUE_FULL`;
 - full global inbox → `INBOX_FULL`, no Runtime entry.
 
-## 8. Evidence
+## 10. Evidence
 
 Automated: FIFO, active/queued cancellation, history, unload interruption,
 concurrency idempotency, batch limits, event order/overflow.

@@ -75,6 +75,12 @@ Windows:
 
 Optional quick test world:
 
+```bash
+./gradlew runClient -PswarmieQuickPlay="New World"
+```
+
+Windows (PowerShell):
+
 ```powershell
 .\gradlew.bat runClient -PswarmieQuickPlay="New World"
 ```
@@ -134,6 +140,8 @@ CommandSpec.TimedFlight
 CommandSpec.Stop
 CommandSpec.MineBlock
 CommandSpec.UseItemOnBlock
+CommandSpec.SelectSlot
+CommandSpec.CollectItems
 ```
 
 Core DTOs: `RobotId`, `CommandSubmission`, `SubmitAck`, `CommandResult`,
@@ -224,11 +232,17 @@ unverified items are in [`test-matrix.md`](test-matrix.md).
 
 Python SDK tests:
 
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell):
+
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
 ```
 
-Current Python baseline: 44 tests against a controllable in-process mock
+Current Python baseline: 66 tests against a controllable in-process mock
 server. They cover the wire protocol and SDK state machine, not Minecraft
 integration. See [`python-sdk.md`](python-sdk.md).
 
@@ -257,7 +271,7 @@ It binds only `127.0.0.1` and has no authentication, TLS, or remote security
 model. Python client:
 
 ```bash
-python tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
+python3 tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
 ```
 
 ### Adapter diagnostics

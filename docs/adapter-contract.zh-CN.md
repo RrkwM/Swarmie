@@ -52,7 +52,7 @@ ContractVersion.CURRENT = 0.1
 
 正式兼容性规则将在契约进入 1.x 时确定。
 
-## 3. 只覆盖四条命令
+## 3. 命令
 
 `CommandType`：
 
@@ -61,6 +61,8 @@ TIMED_FLIGHT
 STOP
 MINE_BLOCK
 USE_ITEM_ON_BLOCK
+SELECT_SLOT
+COLLECT_ITEMS
 ```
 
 `CommandSpec` 是 sealed interface：
@@ -71,13 +73,16 @@ USE_ITEM_ON_BLOCK
 | `STOP` | 无 |
 | `MINE_BLOCK` | `BlockPosDto position` |
 | `USE_ITEM_ON_BLOCK` | `BlockPosDto position`、`DirectionDto face`、`Vec3Dto hit` |
+| `SELECT_SLOT` | `int slot`（`0..8`） |
+| `COLLECT_ITEMS` | 无 |
 
 约束：
 
 - `durationTicks`：`1..6000`；
 - 速度/命中点必须是有限浮点数；
 - 方块坐标使用整数 `BlockPosDto`，不得传实体浮点坐标；
-- `face` 六方向之一。
+- `face` 六方向之一；
+- `slot`：`0..ContractLimits.INVENTORY_SLOTS - 1`（`0..8`）。
 
 **明确不在契约中**（仍保留为 OP 调试工具，不产生 Adapter 命令事件）：
 
@@ -90,7 +95,39 @@ USE_ITEM_ON_BLOCK
 /swarmie sensor scan
 ```
 
-它们不是正式 Adapter 命令，也不属于本轮公共 API。
+它们不是正式 Adapter 命令，也不属于公共 API。
+
+### 3.1 实时自身状态与速度 setpoint
+
+`RobotState` 是服务端权威快照，区别于 `RobotDescriptor` 中的注册表元数据：
+
+```text
+RobotId robotId
+long serverEpoch
+long serverTick          // 新鲜度标记
+String dimensionId
+Vec3Dto position
+Vec3Dto velocity         // 实际原生速度
+double yaw, pitch
+RobotLifecycleState lifecycle
+```
+
+`state` JSONL 请求对已加载机器人返回该快照；未知/未加载/已移除分别返回
+`ROBOT_NOT_FOUND`/`ROBOT_NOT_LOADED`/`ROBOT_REMOVED`，快照不可用返回
+`ROBOT_UNAVAILABLE`。
+
+速度 setpoint 不是 `CommandSpec`，也不进入动作 FIFO：
+
+```text
+SetpointAck(RobotId robotId, String channel, long revision, boolean active,
+            boolean accepted, Vec3Dto effectiveVelocity, boolean clamped,
+            ErrorCode error, String message, long serverEpoch, long serverTick)
+```
+
+`accepted=true` 只表示目标已被接受，不表示已达到。`clear` 释放速度目标。
+速度 setpoint 与 `TIMED_FLIGHT`/`STOP` 在运动通道上互斥，冲突请求收到
+`MOTION_CHANNEL_BUSY`。超过 `ContractLimits.MAX_SETPOINT_SPEED` 的速度会被钳位并标记
+`clamped=true`。
 
 ## 4. 标识与坐标
 
@@ -175,7 +212,7 @@ ErrorCode error?
 String message
 ```
 
-当前四条命令没有额外 query/sensor payload。`INTERRUPTED` 表示实体卸载/移除导致
+当前命令没有额外 query/sensor payload。`INTERRUPTED` 表示实体卸载/移除导致
 无法继续；`CANCELLED` 表示显式取消。
 
 ## 7. 事件
@@ -236,9 +273,13 @@ UNKNOWN_CORRELATION
 ALREADY_TERMINAL
 BACKPRESSURE
 UNSUPPORTED_COMMAND
+MOTION_CHANNEL_BUSY
 EXECUTION_FAILED
+INVENTORY_FULL
 CANCELLED
 INTERRUPTED
+CONTRACT_VERSION_UNSUPPORTED
+TIMEOUT
 INTERNAL_ERROR
 ```
 
@@ -266,13 +307,19 @@ implementation(project(":contract"))
 
 使用 `:contract`；根 `jar` 任务将 `:contract` 的 main classes 合并进最终 Mod JAR。
 
-构建后验证：
+构建后验证（`main` 当前为 `0.1.3-SNAPSHOT`）：
 
-```text
-jar tf build/libs/swarmie-0.1.2.jar | findstr dev/swarmie/contract
+```bash
+jar tf build/libs/swarmie-0.1.3-SNAPSHOT.jar | grep dev/swarmie/contract
 ```
 
-实际 JAR 包含 `dev/swarmie/contract/*.class`（20 个类 + 目录条目）。
+Windows (PowerShell)：
+
+```powershell
+jar tf build/libs/swarmie-0.1.3-SNAPSHOT.jar | findstr dev/swarmie/contract
+```
+
+实际 JAR 包含 `dev/swarmie/contract/*.class`。
 `SwarmieMod` 启动时读取 `ContractVersion.CURRENT` 并记录版本，用于验证运行时
 类加载。
 
@@ -288,9 +335,9 @@ client log:
   Adapter contract loaded: v0.1
 ```
 
-`runClient` exit 0；客户端到达 `Minecraft* 26.3` 后关闭。真实客户端世界内的
-行为测试仍以基线证据为准，见 `docs/testing.md` 与
-`docs/runtime-verification.md`。
+`runClient` exit 0；客户端到达 `Minecraft* 26.3` 后关闭。当前测试矩阵见
+[`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)（历史基线记录见
+[`testing.md`](testing.md) 与 [`runtime-verification.md`](runtime-verification.md)）。
 
 ## 11. 测试
 
@@ -299,13 +346,14 @@ client log:
 - 契约模块独立编译 classpath；
 - 不把 query/sensor/inventory/velocity 测试伪装成正式契约测试。
 
-详细测试记录见 [`testing.md`](testing.md)。
+当前测试矩阵见 [`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)（早期历史基线见
+[`testing.md`](testing.md)）。
 
 ## 12. 未实现
 
 - 机器人注册表、事件存储、serverEpoch（Prompt 2，已实现）；
 - 入站/出站通道、correlation 幂等、批量（Prompt 3，已实现）；
-- 正式命令规格（Prompt 4，见 `adapter-command-specs.md`）；
+- 正式命令规格（Prompt 4，见 [`adapter-command-specs.zh-CN.md`](adapter-command-specs.zh-CN.md)）；
 - 网络传输、外部 Python 客户端（Prompt 3.5 已实现本地调试传输；不面向远程）；
 - 容器 GUI 能力（已知限制）。
 

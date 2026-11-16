@@ -35,7 +35,8 @@ Common causes:
 - target chunk is not loaded;
 - the block is protected or unbreakable.
 
-Mining drops stay in the world and are **not** automatically collected.
+Mining drops stay in the world and are **not** passively auto-collected (on
+`main`, explicit contact pickup is available via `COLLECT_ITEMS`).
 
 ## Placing/using an item fails
 
@@ -58,11 +59,8 @@ intentional; see the lifecycle docs.
 Only through the default-off, loopback-only JSONL development transport. It has
 no authentication/TLS and is not a remote or multi-user service.
 
-## Why is there no recipe/item in 0.1.0?
+## Does the spawn egg capture or recall existing robots?
 
-0.1.0 is an admin/developer preview and had no survival acquisition; `/summon`
-is its entry point. The unreleased `0.1.1-SNAPSHOT` build on `main` adds a
-craftable Swarmie Spawn Egg (4 iron ingots, 4 redstone, 1 copper ingot). It
-creates a new robot with a fresh UUID and empty inventory; it does not capture
-or restore an existing robot.
-
+No. The Swarmie Spawn Egg (4 iron ingots, 4 redstone, 1 copper ingot, added in
+0.1.1 and included in 0.1.2) always creates a new robot with a fresh UUID and
+empty inventory; it does not capture or restore an existing robot.

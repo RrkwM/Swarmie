@@ -247,6 +247,6 @@ ROBOT_REMOVED (detail=KILLED)
   `1793118649024` → `1793119217468`。
 - 事件环 1024 尚未在真实游戏中填满；溢出语义由 JUnit 小容量测试验证。
 - 注册表/事件存储不持久化到磁盘。
-- 入站/出站/幂等/batch 已在 Prompt 3 实现，见 `docs/adapter-io.md`。
+- 入站/出站/幂等/batch 已在 Prompt 3 实现，见 [`adapter-io.zh-CN.md`](adapter-io.zh-CN.md)。
 
 

@@ -110,6 +110,12 @@ SwarmieCommandRegistrationTest 1
 
 ## 3. Python SDK（mock server）
 
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell)：
+
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
 ```
@@ -146,7 +152,7 @@ python -m unittest discover -s tools/sdk/tests -v
 
 核心 Adapter 本地链路已达到：
 
-- 独立 `:contract`、四命令契约、主 Mod 打包和真实客户端类加载；
+- 独立 `:contract`、基线四命令契约（`0.1.3-SNAPSHOT` 另增 `SELECT_SLOT` 与 `COLLECT_ITEMS`，待 JDK 25 JUnit/客户端复测）、主 Mod 打包和真实客户端类加载；
 - 注册表跨卸载存续、维度切换不误删、事件环可检测遗漏；
 - 入站幂等/冲突/反压/批量的自动化语义；
 - Runtime 命令事件与 correlation 贯通；

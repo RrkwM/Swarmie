@@ -34,6 +34,14 @@ production workflow still requires the normal loaded robot and selected item.
 
 ## 3. Run the example
 
+```bash
+python3 tools/sdk/examples/06_farm_workflow.py \
+  --robot <uuid> \
+  --farmland=-23,72,1
+```
+
+Windows (PowerShell):
+
 ```powershell
 python tools/sdk/examples/06_farm_workflow.py `
   --robot <uuid> `

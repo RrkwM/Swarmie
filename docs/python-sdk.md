@@ -2,7 +2,7 @@ English | [简体中文](python-sdk.zh-CN.md)
 
 # Python SDK
 
-> Status: first version (`0.1.2`), Python 3.9+ standard library only, pre-1.0.
+> Status: `0.1.3` (`main` `0.1.3-SNAPSHOT`), Python 3.9+ standard library only, pre-1.0.
 > It speaks the existing localhost JSONL development transport; it is not a
 > remote or authenticated interface.
 
@@ -10,20 +10,22 @@ English | [简体中文](python-sdk.zh-CN.md)
 
 The SDK is a thin, typed Python layer over the Adapter's JSONL protocol:
 
-- `SwarmieClient` owns one connection, robot discovery, events and session state;
+- `SwarmieClient` owns one connection, robot discovery, events (`pump()`, `poll_events()`) and session state;
 - `Robot` is bound to **one explicit UUID** and can never silently retarget;
 - `CommandHandle` tracks one submitted command from acknowledgement to terminal
   result, including cancel and timeout;
 - `RobotInfo`, `RobotState`, `SetpointAck`, `CommandResult`, `EventBatch` and a
   typed exception hierarchy make failures explicit.
 
-Supported commands are exactly the four Adapter commands:
+Supported commands:
 
 ```text
 TIMED_FLIGHT
 STOP
 MINE_BLOCK
 USE_ITEM_ON_BLOCK
+SELECT_SLOT
+COLLECT_ITEMS
 ```
 
 The SDK also exposes live `Robot.state()` for the robot itself, a stable
@@ -60,23 +62,30 @@ multi-user security model; never expose it to a network. See
 
 ## 3. Import
 
-The package lives at `tools/sdk/swarmie`; there is no `pip` package yet. Either
-run scripts from the repository with:
+The package lives at `tools/sdk/swarmie`; there is no `pip` package yet. Add
+`tools/sdk` to `PYTHONPATH` when running your own scripts:
+
+```bash
+PYTHONPATH=/path/to/Swarmie/tools/sdk python3 my_script.py
+```
+
+or insert the path explicitly in Python (for example, inside `tools/sdk/examples/`,
+`parents[1]` resolves to `tools/sdk`):
 
 ```python
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/sdk for examples
+sys.path.insert(0, "/path/to/Swarmie/tools/sdk")  # or Path(__file__).resolve().parents[1] inside tools/sdk/examples
 from swarmie import SwarmieClient, TimedFlight, Vec3, Stop
 ```
 
-or add `tools/sdk` to `PYTHONPATH` in VS Code:
+For editor completion in VS Code, also add `tools/sdk` to `extraPaths`:
 
 ```json
 { "python.analysis.extraPaths": ["./tools/sdk"] }
 ```
 
-The runnable examples handle this path setup themselves.
+The runnable examples in `tools/sdk/examples` handle this path setup themselves.
 
 ## 4. Discover and select a robot
 
@@ -247,7 +256,8 @@ result = handle.wait(timeout=10.0)    # COMMAND_CANCELLED event
 
 `wait()` reads pushed event batches and routes them by correlation id. Events
 for other robots are stored, not discarded. `client.poll_events()` performs a
-read request using the client cursor.
+read request using the client cursor; `client.pump()` polls and returns the
+number of events routed to pending handles for multi-robot non-blocking loops.
 
 - `client.last_sequence` advances only over events actually applied;
 - `client.missed` and `client.gap` expose lost ranges; the SDK never fabricates
@@ -275,6 +285,15 @@ disconnected were retained.
 
 Run one from the repository root:
 
+```bash
+python3 tools/sdk/examples/01_list_robots.py
+python3 tools/sdk/examples/02_fly_and_stop.py --robot <uuid> --duration 20
+python3 tools/sdk/examples/05_curve_flight.py --robot <uuid> --duration 15
+python3 tools/sdk/examples/06_farm_workflow.py --robot <uuid> --farmland=-23,72,1
+```
+
+Windows (PowerShell):
+
 ```powershell
 python tools/sdk/examples/01_list_robots.py
 python tools/sdk/examples/02_fly_and_stop.py --robot <uuid> --duration 20
@@ -282,11 +301,19 @@ python tools/sdk/examples/05_curve_flight.py --robot <uuid> --duration 15
 python tools/sdk/examples/06_farm_workflow.py --robot <uuid> --farmland=-23,72,1
 ```
 
-The end-to-end smoke test remains at
-[`tools/client/swarmie_client.py`](../tools/client/swarmie_client.py); it now
-uses the SDK and accepts `--robot <uuid>`.
+A player-side multi-robot farm-cycle driver (kept outside the SDK package) is
+at [`tools/player/farm_plot/main.py`](../tools/player/farm_plot/main.py). The
+end-to-end smoke test remains at
+[`tools/client/swarmie_client.py`](../tools/client/swarmie_client.py); it uses
+the SDK and accepts `--robot <uuid>`.
 
 ## 11. Tests
+
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell):
 
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
@@ -305,9 +332,10 @@ integrated-server run is recorded in
 ## 12. Limits
 
 - localhost development transport only; default-off, loopback, no auth/TLS;
-- four legacy commands only; the only additional public operations are live
-  self-state, inventory, explicit block observation and the velocity setpoint;
-  no MoveTo, containers, naming, LOS or batch;
+- supported commands: `TIMED_FLIGHT`, `STOP`, `MINE_BLOCK`, `USE_ITEM_ON_BLOCK`,
+  `SELECT_SLOT`, and `COLLECT_ITEMS`; the only additional public operations are
+  live self-state, inventory, explicit block observation and the velocity
+  setpoint; no MoveTo, containers, naming, LOS or batch;
 - live state is limited to robot self-state; inventory and explicit block
   observation are the only additional read operations;
 - no region/entity/sensor observation, GUI containers, naming, LOS or batch;
@@ -319,4 +347,5 @@ integrated-server run is recorded in
 - no dedicated-server, second-client or multiplayer verification; in-game
   validation is limited to real Minecraft 26.3 integrated-server sessions for
   state/setpoints and lifecycle (see `docs/api-v1-runtime-validation.md`);
-- Python SDK version `0.1.2` and Adapter contract `0.1` are pre-stable.
+- Python SDK version `0.1.3` (`0.1.3-SNAPSHOT`) and Adapter contract `0.1` are
+  pre-stable.

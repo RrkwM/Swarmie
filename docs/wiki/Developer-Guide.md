@@ -28,7 +28,7 @@ Windows:
 .\gradlew.bat runClient
 ```
 
-The output is `build/libs/swarmie-0.1.1-SNAPSHOT.jar`.
+The output is `build/libs/swarmie-0.1.3-SNAPSHOT.jar`.
 
 ## Layout
 
@@ -59,8 +59,9 @@ SubmitAck ack = SwarmieAdapter.submit(
 
 - `tools/sdk/swarmie` — synchronous, standard-library client over the local
   JSONL transport;
-- explicit UUID selection, `CommandHandle.wait()`, cancel and epoch/gap-aware
-  reconnect;
+- explicit UUID selection, live `state()`, `inventory()`, `observe_block()`,
+  persistent velocity setpoints, `CommandHandle.wait()`, cancel and
+  epoch/gap-aware reconnect;
 - examples in `tools/sdk/examples`, tests in `tools/sdk/tests`;
 - full guide:
   https://github.com/RrkwM/Swarmie/blob/main/docs/python-sdk.md
@@ -73,4 +74,3 @@ Read next:
 - [Command specs](https://github.com/RrkwM/Swarmie/blob/main/docs/adapter-command-specs.md)
 - [Versioning](https://github.com/RrkwM/Swarmie/blob/main/docs/versioning.md)
 - [Test matrix](https://github.com/RrkwM/Swarmie/blob/main/docs/test-matrix.md)
-

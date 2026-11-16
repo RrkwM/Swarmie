@@ -4,7 +4,7 @@ English | [简体中文](Home-zh-CN)
 
 Programmable hovering robots for **Minecraft 26.3 / Fabric**.
 
-- Current release: **0.1.0** (pre-1.0); `main` is `0.1.1-SNAPSHOT`
+- Latest release: **0.1.2** (pre-1.0); `main` is `0.1.3-SNAPSHOT`
 - License: MIT
 - Repository: https://github.com/RrkwM/Swarmie
 - Releases: https://github.com/RrkwM/Swarmie/releases
@@ -25,10 +25,10 @@ Swarmie provides a real Minecraft `Entity` with server-authoritative flight, a
 local sensing, a Minecraft-independent Adapter contract, and a standard-library
 Python SDK for the optional localhost transport.
 
-0.1.0 has no robot item; `main` adds a craftable spawn egg for the unreleased
-0.1.1. Current 0.1.0 is an admin/developer preview: summon a robot with
-`/summon swarmie:swarmie`. The spawn egg creates a new robot only; it does not
-capture or recall an existing one.
+Release `0.1.2` includes a craftable Swarmie Spawn Egg (4 iron ingots, 4
+redstone, 1 copper ingot) and quick selection commands (`/swarmie list`,
+`select`, `selected`, `spawn`, `remove`). The spawn egg creates a new robot
+only; it does not capture or recall an existing one.
 
 There is no AI, pathfinding, GUI-container support, remote network service, or
 multi-robot scheduler.
@@ -47,10 +47,10 @@ repository:
 ## Known limitations
 
 - GUI containers are not supported by the FakePlayer path.
-- Mining drops stay in the world; they are not auto-collected.
+- Mining drops stay in the world; they are not auto-collected passively (on
+  `main`, explicit contact pickup is available via `COLLECT_ITEMS`).
 - The localhost JSONL transport is default-off and developer-only; the Python
   SDK has no authentication/TLS and is not a remote API.
 - Dedicated-server, second-client, LOS, and some collision boundaries are
   unverified.
 - The Adapter contract is 0.x and may change.
-

@@ -56,6 +56,8 @@ Commands:
 {"type":"STOP"}
 {"type":"MINE_BLOCK","position":{"x":500,"y":99,"z":500}}
 {"type":"USE_ITEM_ON_BLOCK","position":{"x":500,"y":99,"z":500},"face":"UP","hit":{"x":500.5,"y":100,"z":500.5}}
+{"type":"SELECT_SLOT","slot":0}
+{"type":"COLLECT_ITEMS"}
 ```
 
 Responses: `hello`, `robots`, `state`, `inventory`, `block_observation`,
@@ -87,8 +89,16 @@ protocol.
 The first official client library is the Python SDK in `tools/sdk/swarmie`,
 documented in [`python-sdk.md`](python-sdk.md). It wraps discovery, explicit
 UUID selection, live self-state, inventory, explicit block observation,
-persistent velocity setpoints, submit/wait/cancel and epoch/gap handling; it
-remains standard-library-only and synchronous.
+persistent velocity setpoints, submit/wait/cancel, `pump()` and epoch/gap
+handling; it remains standard-library-only and synchronous.
+
+```bash
+python3 tools/sdk/examples/01_list_robots.py
+python3 tools/sdk/examples/02_fly_and_stop.py --robot <uuid>
+python3 tools/sdk/examples/05_curve_flight.py --robot <uuid>
+```
+
+Windows (PowerShell):
 
 ```powershell
 python tools/sdk/examples/01_list_robots.py
@@ -98,8 +108,8 @@ python tools/sdk/examples/05_curve_flight.py --robot <uuid>
 
 The end-to-end transport smoke test remains:
 
-```powershell
-python tools/client/swarmie_client.py --robot <uuid>
+```bash
+python3 tools/client/swarmie_client.py --robot <uuid>
 ```
 
 It queries robots, mines, flies and waits, stops, duplicates the stop

@@ -10,16 +10,16 @@
 | 英文（默认） | 简体中文 |
 |---|---|
 | [`README.md`](../README.md) | [`README.zh-CN.md`](../README.zh-CN.md) |
-| [`player-guide.md`](player-guide.zh-CN.md) | [`player-guide.zh-CN.md`](player-guide.zh-CN.md) |
-| [`developer-guide.md`](developer-guide.zh-CN.md) | [`developer-guide.zh-CN.md`](developer-guide.zh-CN.md) |
-| [`adapter-contract.md`](adapter-contract.zh-CN.md) | [`adapter-contract.zh-CN.md`](adapter-contract.zh-CN.md) |
-| [`adapter-registry.md`](adapter-registry.zh-CN.md) | [`adapter-registry.zh-CN.md`](adapter-registry.zh-CN.md) |
-| [`adapter-io.md`](adapter-io.zh-CN.md) | [`adapter-io.zh-CN.md`](adapter-io.zh-CN.md) |
-| [`adapter-command-specs.md`](adapter-command-specs.zh-CN.md) | [`adapter-command-specs.zh-CN.md`](adapter-command-specs.zh-CN.md) |
+| [`player-guide.md`](player-guide.md) | [`player-guide.zh-CN.md`](player-guide.zh-CN.md) |
+| [`developer-guide.md`](developer-guide.md) | [`developer-guide.zh-CN.md`](developer-guide.zh-CN.md) |
+| [`adapter-contract.md`](adapter-contract.md) | [`adapter-contract.zh-CN.md`](adapter-contract.zh-CN.md) |
+| [`adapter-registry.md`](adapter-registry.md) | [`adapter-registry.zh-CN.md`](adapter-registry.zh-CN.md) |
+| [`adapter-io.md`](adapter-io.md) | [`adapter-io.zh-CN.md`](adapter-io.zh-CN.md) |
+| [`adapter-command-specs.md`](adapter-command-specs.md) | [`adapter-command-specs.zh-CN.md`](adapter-command-specs.zh-CN.md) |
 | [`local-transport.md`](local-transport.md) | [`local-transport.zh-CN.md`](local-transport.zh-CN.md) |
 | [`python-sdk.md`](python-sdk.md) | [`python-sdk.zh-CN.md`](python-sdk.zh-CN.md) |
-| [`test-matrix.md`](test-matrix.zh-CN.md) | [`test-matrix.zh-CN.md`](test-matrix.zh-CN.md) |
-| [`versioning.md`](versioning.zh-CN.md) | [`versioning.zh-CN.md`](versioning.zh-CN.md) |
+| [`test-matrix.md`](test-matrix.md) | [`test-matrix.zh-CN.md`](test-matrix.zh-CN.md) |
+| [`versioning.md`](versioning.md) | [`versioning.zh-CN.md`](versioning.zh-CN.md) |
 | [`CHANGELOG.md`](../CHANGELOG.md) | [`CHANGELOG.zh-CN.md`](../CHANGELOG.zh-CN.md) |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | [`CONTRIBUTING.zh-CN.md`](../CONTRIBUTING.zh-CN.md) |
 | [Wiki Home](https://github.com/RrkwM/Swarmie/wiki) | [Wiki 中文首页](https://github.com/RrkwM/Swarmie/wiki/Home-zh-CN) |

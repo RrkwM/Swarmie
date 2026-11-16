@@ -112,7 +112,7 @@ v0 is intentionally small:
 
 The first implementation is a test-gated experiment behind the existing DCPU
 experiment gate. It must not become a player-facing stable ABI before the
-questions in §22 are resolved.
+questions in §19 are resolved.
 
 ---
 

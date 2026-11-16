@@ -73,6 +73,12 @@ Windows：
 
 可选快速进入测试世界：
 
+```bash
+./gradlew runClient -PswarmieQuickPlay="New World"
+```
+
+Windows (PowerShell)：
+
 ```powershell
 .\gradlew.bat runClient -PswarmieQuickPlay="New World"
 ```
@@ -95,7 +101,11 @@ Runtime + capabilities
 Adapter layer
   contract / registry / event store / inbound-outbound queues / transport
         │
-Future external control plane
+Execution adapters
+  remote JSONL/Python
+  test-only DCPU-16 + MMIO bridge (not a public API)
+        │
+Future explicit OFF/REMOTE/ONBOARD authority
 ```
 
 硬边界：
@@ -103,8 +113,10 @@ Future external control plane
 - Minecraft 负责位置、碰撞、方块/物品原生行为；
 - Runtime 只调度命令，不遍历世界，不持有 FakePlayer；
 - Contract 包不得 import `net.minecraft.*` 或 `net.fabricmc.*`；
+- 纯 Java `dcpu/` 包不得 import Minecraft/Fabric；只有 `dcpu/bridge/` 可触及 Entity/Runtime；
 - 外部控制通过 Adapter，不直接引用 `SwarmieEntity`；
-- 经典调试命令（`velocity`、`inventory`、`query`、`sensor`）不是公共契约。
+- 经典调试命令（`velocity`、`inventory`、`query`、`sensor`）不是公共契约；
+- DCPU/MMIO 在就控制权与正式 MMIO 契约达成一致前仅为实验特性。
 
 ## 5. 契约与 Adapter
 
@@ -116,13 +128,15 @@ Future external control plane
 implementation(project(":contract"))
 ```
 
-当前四个命令：
+当前命令：
 
 ```java
 CommandSpec.TimedFlight
 CommandSpec.Stop
 CommandSpec.MineBlock
 CommandSpec.UseItemOnBlock
+CommandSpec.SelectSlot
+CommandSpec.CollectItems
 ```
 
 核心 DTO：`RobotId`、`CommandSubmission`、`SubmitAck`、`CommandResult`、
@@ -179,9 +193,9 @@ CancelAck ack = SwarmieAdapter.cancel(robot, "my-correlation-id");
 
 详细规则：
 
-- [`adapter-registry.md`](adapter-registry.zh-CN.md)
-- [`adapter-io.md`](adapter-io.zh-CN.md)
-- [`adapter-command-specs.md`](adapter-command-specs.zh-CN.md)
+- [`adapter-registry.zh-CN.md`](adapter-registry.zh-CN.md)
+- [`adapter-io.zh-CN.md`](adapter-io.zh-CN.md)
+- [`adapter-command-specs.zh-CN.md`](adapter-command-specs.zh-CN.md)
 
 ## 7. 测试与证据
 
@@ -203,16 +217,22 @@ CancelAck ack = SwarmieAdapter.cancel(robot, "my-correlation-id");
 - `interaction`、`sensing`、`flight`：既有能力非回归。
 
 不要用 JUnit 通过替代真实客户端验证。证据分层和未验证项见
-[`test-matrix.md`](test-matrix.zh-CN.md)。
+[`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)。
 
 Python SDK 测试：
+
+```bash
+python3 -m unittest discover -s tools/sdk/tests -v
+```
+
+Windows (PowerShell)：
 
 ```powershell
 python -m unittest discover -s tools/sdk/tests -v
 ```
 
-当前 Python 基线：44 项，针对可控的进程内 mock server；覆盖协议与 SDK 状态机，
-不代表 Minecraft 集成。见 [`python-sdk.md`](python-sdk.zh-CN.md)。
+当前 Python 基线：66 项，针对可控的进程内 mock server；覆盖协议与 SDK 状态机，
+不代表 Minecraft 集成。见 [`python-sdk.zh-CN.md`](python-sdk.zh-CN.md)。
 
 ## 8. 开发者调试
 
@@ -229,7 +249,7 @@ python -m unittest discover -s tools/sdk/tests -v
 
 ### localhost JSONL
 
-默认关闭。启用方式见 [`local-transport.md`](local-transport.zh-CN.md)：
+默认关闭。启用方式见 [`local-transport.zh-CN.md`](local-transport.zh-CN.md)：
 
 ```text
 run/config/swarmie-transport.json
@@ -238,7 +258,7 @@ run/config/swarmie-transport.json
 只监听 `127.0.0.1`，无认证/TLS/远程安全模型。Python 客户端：
 
 ```bash
-python tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
+python3 tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
 ```
 
 ### Adapter 诊断
@@ -277,7 +297,7 @@ python tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
 
 ## 10. 版本与发布
 
-遵循 Semantic Versioning，见 [`versioning.md`](versioning.zh-CN.md)。
+遵循 Semantic Versioning，见 [`versioning.zh-CN.md`](versioning.zh-CN.md)。
 
 发布流程概要：
 
@@ -290,12 +310,12 @@ python tools/client/swarmie_client.py --host 127.0.0.1 --port 25580
 
 ## 11. 阅读顺序
 
-1. [`player-guide.md`](player-guide.zh-CN.md)
-2. [`adapter-contract.md`](adapter-contract.zh-CN.md)
-3. [`adapter-registry.md`](adapter-registry.zh-CN.md)
-4. [`adapter-io.md`](adapter-io.zh-CN.md)
-5. [`adapter-command-specs.md`](adapter-command-specs.zh-CN.md)
-6. [`test-matrix.md`](test-matrix.zh-CN.md)
-7. [`versioning.md`](versioning.zh-CN.md)
+1. [`player-guide.zh-CN.md`](player-guide.zh-CN.md)
+2. [`adapter-contract.zh-CN.md`](adapter-contract.zh-CN.md)
+3. [`adapter-registry.zh-CN.md`](adapter-registry.zh-CN.md)
+4. [`adapter-io.zh-CN.md`](adapter-io.zh-CN.md)
+5. [`adapter-command-specs.zh-CN.md`](adapter-command-specs.zh-CN.md)
+6. [`test-matrix.zh-CN.md`](test-matrix.zh-CN.md)
+7. [`versioning.zh-CN.md`](versioning.zh-CN.md)
 
 

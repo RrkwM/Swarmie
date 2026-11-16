@@ -13,6 +13,18 @@ primitive audit. It is **not** a completeness gate and is not wired into CI.
 
 ## Commands
 
+```bash
+python3 tools/audit/normalize_audit.py
+
+python3 tools/audit/validate_completeness.py \
+  --generated docs/auditing/completeness.generated.json \
+  --reviewed docs/auditing/completeness.reviewed.md
+
+python3 -m unittest discover -s tools/audit/tests -v
+```
+
+Windows (PowerShell, includes regenerating the audit snapshot):
+
 ```powershell
 .\tools\audit\regenerate.ps1
 

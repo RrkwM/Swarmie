@@ -19,9 +19,9 @@
 | Inventory snapshot | **Current** | `Robot.inventory()` |
 | Single-block observation | **Current** | `Robot.observe_block(BlockPos)` |
 | Persistent velocity setpoint | **Current** | `Robot.set_velocity()` / `clear_velocity()` |
-| Four legacy actions | **Current** | `submit()` with `TimedFlight`, `Stop`, `MineBlock`, `UseItemOnBlock` |
+| Actions | **Current** | `submit()` with `TimedFlight`, `Stop`, `MineBlock`, `UseItemOnBlock`, `SelectSlot`, `CollectItems` |
 | Action lifecycle | **Current** | `CommandHandle.ack`, `.wait()`, `.cancel()` |
-| Events / reconnect | **Current** | `poll_events()`, `reconnect()` |
+| Events / reconnect | **Current** | `pump()`, `poll_events()`, `reconnect()` |
 | Orientation setpoint | **Not implemented** | — |
 | Public region/entity/sensor observation | **Not implemented** | — |
 | Typed action methods (`Robot.mine_block`, ...) | **Not implemented** | use generic `submit()` |
@@ -169,7 +169,15 @@ print(ack.accepted, ack.active)
 ## 8. Actions
 
 ```python
-from swarmie import MineBlock, Stop, TimedFlight, UseItemOnBlock, Vec3
+from swarmie import (
+    CollectItems,
+    MineBlock,
+    SelectSlot,
+    Stop,
+    TimedFlight,
+    UseItemOnBlock,
+    Vec3,
+)
 
 handle = robot.submit(TimedFlight(Vec3(0.1, 0, 0), 20), "flight-1")
 print(handle.ack.status.value, handle.ack.state.value)
@@ -178,13 +186,15 @@ result = handle.wait(timeout=5.0)
 print(result.state.value, result.error, result.message)
 ```
 
-Supported legacy commands:
+Supported commands:
 
 ```text
 TIMED_FLIGHT
 STOP
 MINE_BLOCK
 USE_ITEM_ON_BLOCK
+SELECT_SLOT
+COLLECT_ITEMS
 ```
 
 Semantics:
@@ -201,10 +211,14 @@ Semantics:
 `MINE_BLOCK` and `USE_ITEM_ON_BLOCK` use the selected inventory slot and native
 FakePlayer interaction. A native success is not by itself proof of a desired
 world side effect. Use `inventory()` and `observe_block()` afterward.
+`SELECT_SLOT` updates the held slot (`0..8`) in FIFO order. `COLLECT_ITEMS`
+inserts touching item entities into the robot inventory via native container
+insertion (`FAILED` / `INVENTORY_FULL` when touching items cannot fit).
 
 ## 9. Events and reconnect
 
 ```python
+count = client.pump(max_events=64, timeout=0.02)
 batch = client.poll_events(max_events=64)
 for event in batch.events:
     print(event.sequence, event.type.value, event.robot_id, event.detail)
@@ -270,11 +284,13 @@ For one farmland/seed preparation action with post-state confirmation, see
 
 ## 13. Explicitly not available
 
-- general farming, harvesting, growth, water management or task scheduling;
+- general farming, harvesting, growth, water management or task scheduling
+  (a player-side demo driver lives outside the SDK at
+  [`tools/player/farm_plot/main.py`](../tools/player/farm_plot/main.py));
 - pathfinding, obstacle avoidance, target search or automatic recovery;
 - orientation setpoint, position hold or exact hover;
 - public region/entity/sensor observation methods;
-- inventory transfer, pickup, container GUI or item components;
+- inventory transfer, passive pickup magnet, container GUI or item components;
 - typed `Robot.mine_block()` / `Robot.use_item_on_block()` methods;
 - JSONL/SDK batch submission;
 - remote/public network, authentication or TLS;

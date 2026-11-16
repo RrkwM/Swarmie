@@ -27,7 +27,7 @@ Windows：
 .\gradlew.bat runClient
 ```
 
-产物：`build/libs/swarmie-0.1.1-SNAPSHOT.jar`。
+产物：`build/libs/swarmie-0.1.3-SNAPSHOT.jar`。
 
 ## 结构
 
@@ -56,7 +56,7 @@ SubmitAck ack = SwarmieAdapter.submit(
 ## Python SDK
 
 - `tools/sdk/swarmie` — 基于 local JSONL 传输的同步、仅标准库客户端；
-- 精确 UUID 选择、`CommandHandle.wait()`、取消，以及感知 epoch/遗漏的重连；
+- 精确 UUID 选择、实时 `state()`、`inventory()`、`observe_block()`、持久速度 setpoint、`CommandHandle.wait()`、取消，以及感知 epoch/遗漏的重连；
 - 示例在 `tools/sdk/examples`，测试在 `tools/sdk/tests`；
 - 完整文档：
   https://github.com/RrkwM/Swarmie/blob/main/docs/python-sdk.zh-CN.md

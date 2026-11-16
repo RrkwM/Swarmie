@@ -33,6 +33,12 @@ Swarmie initialized; registered entity type swarmie:swarmie
 
 ### Verify the download
 
+```bash
+sha256sum swarmie-0.1.2.jar
+```
+
+Windows (PowerShell):
+
 ```powershell
 Get-FileHash .\swarmie-0.1.2.jar -Algorithm SHA256
 ```
@@ -250,6 +256,8 @@ operations.
 ## 8. Next
 
 - [Developer Guide](developer-guide.md)
+- [Python SDK](python-sdk.md)
+- [Current Python/JSONL API](api-current.md)
 - [Adapter command specs](adapter-command-specs.md)
 - [Test matrix](test-matrix.md)
 - [FAQ](wiki/FAQ.md)
